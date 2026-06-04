@@ -168,7 +168,17 @@ rosrun moveit_test pick_place_controller
 ## Results
 
 The project demonstrates a complete robotic manipulation workflow including object detection, pose publishing, coordinate transformation, motion planning, gripper control, and pick-and-place sorting.
+### Real Robot Demonstration
 
+The following demo shows the Franka Emika Panda robot executing the pick-and-place sorting task on the real setup.
+
+![Real Robot Demo](docs/real_robot_demo.gif)
+
+### Simulation Result
+
+The following image shows the simulated pick-and-place environment used for testing and visualization.
+
+![Simulation Result](docs/simulation_result.png)
 | Function | Status |
 |---|---|
 | Object detection | Implemented |
