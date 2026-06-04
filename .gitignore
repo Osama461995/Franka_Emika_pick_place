@@ -1,0 +1,37 @@
+# ROS build folders
+build/
+devel/
+install/
+log/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Backup and archive files
+*.zip
+*.tar.gz
+*.rar
+
+# ROS bag files and videos
+*.bag
+*.mp4
+*.avi
+*.mkv
