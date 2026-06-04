@@ -1,0 +1,20 @@
+<launch>
+  <!-- Static transform between Franka end-effector and camera frame.
+       Adjust these values according to the actual camera mounting. -->
+  <node pkg="tf2_ros"
+        type="static_transform_publisher"
+        name="camera_tf_publisher"
+        args="0.062225397 -0.062225397 0.033 0 0.785398163 0 panda_link8 camera_link" />
+
+  <!-- Object detection and pose estimation node -->
+  <node pkg="moveit_test"
+        type="object_detection_node.py"
+        name="object_detection_node"
+        output="screen" />
+
+  <!-- Pick-and-place manipulation controller -->
+  <node pkg="moveit_test"
+        type="pick_place_controller"
+        name="pick_place_controller"
+        output="screen" />
+</launch>
