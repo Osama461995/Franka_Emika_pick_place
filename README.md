@@ -1,121 +1,197 @@
+# Vision-Based Pick-and-Place Sorting with Franka Emika Panda
 
+This project implements a robotic pick-and-place sorting system using a Franka Emika Panda manipulator, ROS Noetic, MoveIt, Intel RealSense camera, and computer vision. The system detects objects, estimates their positions, transforms object poses into the robot coordinate frame, and executes pick-and-place motions for object sorting.
 
-#  Pick & Place Sorting System using Franka Emika Panda Robot
+## Project Overview
 
+The goal of this project is to integrate visual perception and robotic manipulation into a complete ROS-based automation pipeline. A camera-based perception node detects objects and publishes their poses, while a MoveIt-based manipulation node plans and executes pick-and-place motions with the Franka Emika Panda robot.
 
-This project uses a Franka Emika robot arm equipped with an RGB camera to detect, pick, and place objects based on their color ( Green, Blue, Red). The system uses ROS Noetic and MoveIt for motion planning and object manipulation.
+The project demonstrates practical experience with robot motion planning, perception, coordinate transformations, gripper control, and ROS node integration.
 
+## Key Features
 
-----------------------------
-Installation & Setup Steps
-----------------------------
+- ROS Noetic-based robotic manipulation pipeline
+- Franka Emika Panda robot motion planning using MoveIt
+- Intel RealSense camera-based perception
+- Object detection and pose publishing
+- TF2-based coordinate transformation from camera frame to robot frame
+- C++ node for robot motion planning and execution
+- Python node for object detection and perception
+- Franka gripper control for grasping and placing objects
+- Pick-and-place sorting workflow for colored objects
 
-1. **Install ROS Noetic**
-   Follow the official ROS Noetic installation guide for your OS (Ubuntu 20.04 is recommended):
-   http://wiki.ros.org/noetic/Installation/Ubuntu
+## System Architecture
 
-2. **Create your own ROS Workspace**
-   
-   Open a terminal and create a workspace (you can name it whatever you like, here we use `catkin_ws` as an example):
+```text
+Intel RealSense Camera
+        ↓
+Object Detection Node
+        ↓
+Object Pose Publishing
+        ↓
+TF2 Coordinate Transformation
+        ↓
+MoveIt Motion Planning
+        ↓
+Franka Emika Panda Robot
+        ↓
+Pick-and-Place Sorting
+```
 
-   
-            mkdir -p ~/catkin_ws/src
-            cd ~/catkin_ws
-            catkin_make
-   
-           source devel/setup.bash
+## Technologies Used
 
-4. **Install Moveit for ROS Noetic**
+- ROS Noetic
+- MoveIt
+- Franka Emika Panda
+- Franka ROS
+- Intel RealSense
+- OpenCV
+- TF2
+- C++
+- Python
+- RViz
 
-You can install MoveIt for ROS Noetic by following the official instructions from the MoveIt website:
+## Repository Structure
 
-🔗 Official Link:
-https://moveit.picknik.ai/install/
+```text
+Franka_Emika_pick_place/
+├── README.md
+├── .gitignore
+└── moveit_test/
+    ├── CMakeLists.txt
+    ├── package.xml
+    ├── requirements.txt
+    ├── launch/
+    │   └── pick_place_demo.launch
+    ├── scripts/
+    │   ├── object_detection_node.py
+    │   ├── weights/
+    │   │   └── best.pt
+    │   ├── weights_real/
+    │   │   └── best.pt
+    │   └── weights_segment/
+    │       └── best.pt
+    └── src/
+        └── pick_place_controller.cpp
+```
 
+## Main Components
 
-4. **Add the Project Folder**
-After MoveIt has been successfully downloaded into the src folder, copy the folder named moveit_test (which contains our main programs) into the same src directory.
-note that you have to take the code from zip files for completing tasks.
+### Object Detection Node
 
-So your folder structure should look like this:
+The perception node processes camera data, detects objects, and publishes pose information for the manipulation pipeline.
 
-    
-              ~/catkin_ws/src/
-               ├── moveit
-               ├── moveit_test/
-                 │   ├── scripts/realsense_image7.py
-                  │   └── src/pick_place16.cpp
+Main file:
 
-5. **Build moveit_test package**
-   Now build moveit_test in your workspace using catkin:
-    ```bash 
-       cd ~/catkin_ws
-       catkin build moveit_test
+```text
+moveit_test/scripts/object_detection_node.py
+```
 
-7. **Install Python Dependencies**
-Make sure you have all required Python dependencies installed. You can install them using the provided requirements.txt file.
-the list of requirement:
+### Pick-and-Place Controller
 
-cv_bridge==1.16.2
+The manipulation controller receives object pose information, transforms the pose into the robot frame, plans robot motion using MoveIt, and controls the Franka gripper.
 
-numpy==1.21.0
+Main file:
 
-opencv_python==4.10.0.84
+```text
+moveit_test/src/pick_place_controller.cpp
+```
 
-pyrealsense2==2.55.1.6486
+## ROS Topics
 
-rospy==1.17.0
+| Topic | Description |
+|---|---|
+| `/object_poses` | Publishes detected object poses |
+| `/objects_number` | Publishes the number of detected objects |
+| `/tf` | Provides coordinate transformations |
+| `/franka_gripper/grasp/goal` | Sends grasp commands to the Franka gripper |
 
-scikit_learn==1.3.2
+## Installation
 
-scipy==1.3.3
+ROS Noetic with Ubuntu 20.04 is recommended.
 
-sensor_msgs==1.13.1
+```bash
+cd ~/catkin_ws/src
+git clone https://github.com/Osama461995/Franka_Emika_pick_place.git
+cd ~/catkin_ws
+catkin_make
+source devel/setup.bash
+```
 
-tf2_geometry_msgs==0.7.7
+Install Python dependencies:
 
-tf2_ros==0.7.7
+```bash
+cd ~/catkin_ws/src/Franka_Emika_pick_place/moveit_test
+pip install -r requirements.txt
+```
 
-ultralytics==8.3.59
+## Running the Project
 
-the Steps for installation requirements:
+After starting the Franka robot and MoveIt environment, run:
 
-1- Open a terminal and navigate to the folder where requirements.txt is located.
+```bash
+roslaunch moveit_test pick_place_demo.launch
+```
 
-2- Run the following command:
+The launch file starts:
 
-    
-            pip install -r requirements.txt
-#  Execution Steps
+- the static camera transform publisher
+- the object detection node
+- the pick-and-place controller
 
-Before executing the system, you must **modify the XML launch file** `franka_control.launch`, which is located in the `panda_moveit_config` package. This step is necessary to include the static transform for the camera link.
+## Manual Execution
 
-Add the following line **within the `<launch>` tag** of the file:
+### Terminal 1: Start Franka MoveIt control
 
-        <node pkg="tf2_ros" type="static_transform_publisher" name="camera_tf_publisher"
-               args="0.062225397 -0.062225397 0.033 0 0.785398163 0 panda_link8 camera_link" />
+```bash
+cd ~/catkin_ws
+source devel/setup.bash
+roslaunch panda_moveit_config franka_control.launch robot_ip:=172.16.0.2
+```
 
-1.**Terminal 1 – Launch the Robot Controller**
-         ```bash
-         
-           cd path/to/your/workspace
-          source devel/setup.bash
-          roslaunch panda_moveit_config franka_control.launch robot_ip:=172.16.0.2
+### Terminal 2: Start object detection
 
-1.**Terminal 2 – Run the Object Detection Script**
-       ```bash
-       
-          cd path/to/moveit_test/script
-          python3 realsense_image7.py
-          
-This script detects objects based on color using the RGB camera and publishes their poses.
+```bash
+cd ~/catkin_ws
+source devel/setup.bash
+rosrun moveit_test object_detection_node.py
+```
 
-1.**Terminal 3 – Run the Pick & Place Program**
-        ```bash
-        
-        cd path/to/your/workspace
-        source devel/setup.bash
+### Terminal 3: Start pick-and-place controller
 
-        rosrun moveit_test moveit_test_pick_place16.cpp
+```bash
+cd ~/catkin_ws
+source devel/setup.bash
+rosrun moveit_test pick_place_controller
+```
 
-           
+## Results
+
+The project demonstrates a complete robotic manipulation workflow including object detection, pose publishing, coordinate transformation, motion planning, gripper control, and pick-and-place sorting.
+
+| Function | Status |
+|---|---|
+| Object detection | Implemented |
+| Object pose publishing | Implemented |
+| Camera-to-robot transformation | Implemented |
+| MoveIt motion planning | Implemented |
+| Franka gripper control | Implemented |
+| Pick-and-place execution | Implemented |
+
+## Safety Notes
+
+- The robot workspace must be clear before execution.
+- Object poses should be verified before running the robot.
+- Gripper force and grasp dimensions should be adapted to the physical object.
+- An emergency stop should always be available during real robot operation.
+- The system is intended for controlled lab environments.
+
+## Future Improvements
+
+- Add a demo video or GIF
+- Add a system architecture figure
+- Add camera calibration documentation
+- Improve object pose filtering
+- Add collision objects to the MoveIt planning scene
+- Add simulation instructions for Gazebo or RViz
+- Extend object detection beyond simple color-based sorting
